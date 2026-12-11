@@ -24,7 +24,7 @@ export async function POST(request:Request){
   const db=createAdminClient();
   const normalized=await Promise.all(items.map(async(item:any)=>{
    const slug=String(item.id);
-   const {data:managed}=await db.from("products").select("id,slug,name,price,is_active").eq("slug",slug).eq("is_active",true).maybeSingle();
+   const {data:managed}=await db.from("products").select("id,slug,name,price,is_active").eq("slug",slug).maybeSingle();
    const fallback=products.find(p=>p.id===slug);
    const product=managed?{id:managed.id,name:managed.name,price:Number(managed.price)}:fallback?{id:null,name:fallback.name,price:fallback.price}:null;
    const tier=tiers[String(item.tierId||"basic")];
