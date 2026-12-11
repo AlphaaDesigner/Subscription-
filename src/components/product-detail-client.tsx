@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, MessageCircle, Minus, Plus, ShieldCheck, ShoppingBag, X } from "lucide-react";
+import { Check, MessageCircle, Minus, Plus, ShieldCheck, ShoppingBag } from "lucide-react";
 import { useCurrency } from "@/components/currency-provider";
 import type { Product } from "@/lib/catalog";
 const tiers=[{id:"basic",name:"Basic Package",note:"Essential access for getting started",factor:1},{id:"standard",name:"Standard Package",note:"More flexibility for regular use",factor:1.5},{id:"premium",name:"Premium Package",note:"Best for intensive creative work",factor:2}];
