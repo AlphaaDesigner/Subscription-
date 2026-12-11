@@ -3,7 +3,8 @@ import { createHash, randomBytes } from "node:crypto";
 import { products } from "@/lib/catalog";
 import { createAdminClient } from "@/lib/supabase/server";
 
-class RequestError extends Error { status:number; constructor(message:string,status:number){super(message);this.status=status;} }\nconst tiers: Record<string, {name:string;factor:number}> = {
+class RequestError extends Error { status:number; constructor(message:string,status:number){super(message);this.status=status;} }
+const tiers: Record<string, {name:string;factor:number}> = {
  basic:{name:"Basic Package",factor:1},
  standard:{name:"Standard Package",factor:1.5},
  premium:{name:"Premium Package",factor:2}
