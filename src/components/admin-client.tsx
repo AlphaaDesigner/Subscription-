@@ -5,7 +5,7 @@ import { Loader2,LogIn,LogOut,RefreshCw,ShieldCheck,ExternalLink,CheckCircle2,XC
 type Order={id:string;order_reference:string;customer_name:string;customer_email:string;customer_phone:string|null;total:number;currency:string;status:string;payment_status:string;created_at:string;items:{product_name:string;variation_name:string|null;quantity:number;line_total:number}[];paymentProof:{id:string;status:string;note:string|null;createdAt:string;url:string|null}|null};
 export function AdminClient(){
  const [email,setEmail]=useState("");const [password,setPassword]=useState("");const [orders,setOrders]=useState<Order[]>([]);const [busy,setBusy]=useState(false);const [loading,setLoading]=useState(false);const [message,setMessage]=useState("");const [signedIn,setSignedIn]=useState(false);
- const supabase=createSupabaseBrowserClient();
+ const [supabase]=useState(()=>createSupabaseBrowserClient());
  const load=useCallback(async()=>{setLoading(true);setMessage("");try{const res=await fetch("/api/admin/orders",{cache:"no-store"});const data=await res.json();if(!res.ok)throw new Error(data.error||"Could not load admin orders.");setOrders(data.orders||[]);setSignedIn(true);}catch(e){setMessage(e instanceof Error?e.message:"Could not load orders.");}finally{setLoading(false);}},[]);
  useEffect(()=>{supabase.auth.getSession().then(({data})=>{if(data.session)load();});},[load,supabase]);
  async function login(e:React.FormEvent){e.preventDefault();setBusy(true);setMessage("");try{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;await load();}catch(e){setMessage(e instanceof Error?e.message:"Sign-in failed.");}finally{setBusy(false);}}
