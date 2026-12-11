@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { ShoppingBag, Menu, X, UserRound, Sparkles, MessageCircle } from "lucide-react";
+import { ShoppingBag, Menu, X, UserRound, Sparkles, MessageCircle, Coins } from "lucide-react";
+import { CurrencyProvider, currencyOptions, useCurrency } from "@/components/currency-provider";
 const nav=[["Home","/"],["Explore tools","/shop"],["How it works","#how-it-works"],["Track order","/track"]];
 export function StoreShell({children}:{children:React.ReactNode}){
  const [open,setOpen]=useState(false);
@@ -9,7 +10,7 @@ export function StoreShell({children}:{children:React.ReactNode}){
  <header className="sticky top-0 z-40 border-b border-[#e7edf5] bg-white/95 backdrop-blur"><div className="container flex h-[76px] items-center justify-between gap-5">
  <Link href="/" className="flex items-center gap-3" aria-label="Alphaa Designer home"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#031332] text-lg font-black text-white">A<span className="text-[#1b97ff]">.</span></span><span className="leading-tight"><strong className="block text-[15px] tracking-[.13em] text-[#031332]">ALPHAA</strong><span className="text-[10px] font-semibold tracking-[.19em] text-[#65738a]">DESIGNER</span></span></Link>
  <nav className="hidden items-center gap-8 md:flex">{nav.map(([label,href])=><Link key={label} href={href} className="text-sm font-semibold text-[#526078] transition hover:text-[#1b97ff]">{label}</Link>)}</nav>
- <div className="flex items-center gap-2"><span className="hidden rounded-lg border border-[#e7edf5] px-3 py-2 text-xs font-extrabold text-[#526078] sm:inline-flex">USD</span>
+ <div className="flex items-center gap-2"><label className="flex items-center gap-1.5 rounded-lg border border-[#dce8f5] bg-[#f6faff] px-2.5 py-2 text-xs font-extrabold text-[#031332]" aria-label="Choose display currency"><Coins size={14} className="text-[#0878d1]"/><select value={currency} onChange={e=>setCurrency(e.target.value as "NGN"|"USD"|"GBP"|"EUR"|"ZAR"|"GHS")} className="max-w-[104px] bg-transparent outline-none">{currencyOptions.map(option=><option key={option.value} value={option.value}>{option.value}</option>)}</select></label>
  <Link href="/cart" className="relative rounded-xl border border-[#e7edf5] p-2.5 text-[#031332] hover:bg-[#eaf4ff]" aria-label="Shopping cart"><ShoppingBag size={19}/></Link><Link href="/account" className="hidden rounded-xl bg-[#eaf4ff] p-2.5 text-[#075ca8] sm:inline-flex" aria-label="Account"><UserRound size={19}/></Link><button onClick={()=>setOpen(!open)} className="rounded-xl border border-[#e7edf5] p-2.5 md:hidden" aria-label="Toggle menu">{open?<X size={19}/>:<Menu size={19}/>}</button></div></div>
  {open&&<div className="border-t border-[#e7edf5] bg-white px-5 py-4 md:hidden">{nav.map(([label,href])=><Link onClick={()=>setOpen(false)} key={label} href={href} className="block border-b border-[#edf1f7] py-3 text-sm font-semibold">{label}</Link>)}<Link href="/account" className="block py-3 text-sm font-semibold">My account</Link></div>}</header>
  <main className="min-h-[65vh]">{children}</main>
