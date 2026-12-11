@@ -18,7 +18,8 @@ export function CheckoutClient(){
  const [proof,setProof]=useState<File|null>(null);
  const [note,setNote]=useState("");
  const [proofBusy,setProofBusy]=useState(false);
- const [proofMessage,setProofMessage]=useState("");\n const [tokenCopied,setTokenCopied]=useState(false);
+ const [proofMessage,setProofMessage]=useState("");
+ const [tokenCopied,setTokenCopied]=useState(false);
  useEffect(()=>{try{setCart(JSON.parse(localStorage.getItem("alphaa-cart")||"[]"))}catch{setCart([])}setLoaded(true)},[]);
  const rows=useMemo(()=>cart.map(item=>({...item,product:products.find(p=>p.id===item.id)})).filter(row=>row.product),[cart]);
  const total=rows.reduce((sum,row)=>sum+(row.product?.price||0)*(row.tierId==="premium"?2:row.tierId==="standard"?1.5:1)*row.quantity,0);
@@ -33,7 +34,8 @@ export function CheckoutClient(){
   }catch(err){setError(err instanceof Error?err.message:"Something went wrong.");}
   finally{setBusy(false);}
  }
- async function copyTrackingKey(){try{if(!created)return;await navigator.clipboard.writeText(created.trackingToken);setTokenCopied(true);window.setTimeout(()=>setTokenCopied(false),1800);}catch{setProofMessage("Copy was unavailable. You can select and copy the tracking key manually.");}}\n async function submitProof(e:React.FormEvent){
+ async function copyTrackingKey(){try{if(!created)return;await navigator.clipboard.writeText(created.trackingToken);setTokenCopied(true);window.setTimeout(()=>setTokenCopied(false),1800);}catch{setProofMessage("Copy was unavailable. You can select and copy the tracking key manually.");}}
+ async function submitProof(e:React.FormEvent){
   e.preventDefault();if(!created||!proof)return;
   setProofBusy(true);setProofMessage("");
   try{
