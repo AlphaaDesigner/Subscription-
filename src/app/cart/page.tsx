@@ -1,0 +1,2 @@
+import { CartView } from "@/components/cart-view";
+export default function CartPage(){return <div className="container py-10"><p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#1b97ff]">Your basket</p><h1 className="mb-8 mt-2 text-3xl font-black text-[#031332]">Shopping cart</h1><CartView/></div>}
