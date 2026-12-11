@@ -7,12 +7,13 @@ export async function getSupabaseUser() {
   if (!url || !key) return null;
 
   const cookieStore = await cookies();
+  type CookieWriteOptions = Parameters<typeof cookieStore.set>[2];
   const client = createServerClient(url, key, {
     cookies: {
       getAll() {
         return cookieStore.getAll();
       },
-      setAll(values) {
+      setAll(values: Array<{ name: string; value: string; options?: CookieWriteOptions }>) {
         try {
           values.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
         } catch {
