@@ -25,8 +25,8 @@ export async function POST(request:Request){
   const normalized=await Promise.all(items.map(async(item:any)=>{
    const slug=String(item.id);
    const {data:managed}=await db.from("products").select("id,slug,name,price,is_active").eq("slug",slug).maybeSingle();
-   const fallback=products.find(p=>p.id===slug);
-   const product=managed?{id:managed.id,name:managed.name,price:Number(managed.price)}:fallback?{id:null,name:fallback.name,price:fallback.price}:null;
+   const fallback=managed?null:products.find(p=>p.id===slug);
+   const product=managed?.is_active?{id:managed.id,name:managed.name,price:Number(managed.price)}:fallback?{id:null,name:fallback.name,price:fallback.price}:null;
    const tier=tiers[String(item.tierId||"basic")];
    const quantity=Number(item.quantity);
    if(!product||!tier||!Number.isInteger(quantity)||quantity<1||quantity>20) throw new RequestError("One or more cart items are invalid or no longer available. Please refresh your cart.",400);
