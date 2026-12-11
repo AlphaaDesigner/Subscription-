@@ -10,10 +10,10 @@ import type { Product } from "@/lib/catalog";
 async function getLiveCatalogue(): Promise<Product[]> {
  try {
   const db=createAdminClient();
-  const {data,error}=await db.from("products").select("slug,name,description,price,is_featured,is_active,metadata").order("created_at",{ascending:false});
+  const {data,error}=await db.from("products").select("slug,name,description,price,image_url,is_featured,is_active,metadata").order("created_at",{ascending:false});
   if(error)throw error;
   const rows=data||[];
-  const live:Product[]=rows.filter((row:any)=>row.is_active).map((row:any)=>({id:row.slug,name:row.name,category:row.metadata?.category||"Other",description:row.description||"",price:Number(row.price)||0,badge:row.metadata?.badge||undefined,icon:row.metadata?.icon||"✦",accent:"blue",features:Array.isArray(row.metadata?.features)?row.metadata.features:[],popular:Boolean(row.is_featured)}));
+  const live:Product[]=rows.filter((row:any)=>row.is_active).map((row:any)=>({id:row.slug,name:row.name,category:row.metadata?.category||"Other",description:row.description||"",image:row.image_url||undefined,price:Number(row.price)||0,badge:row.metadata?.badge||undefined,icon:row.metadata?.icon||"✦",accent:"blue",features:Array.isArray(row.metadata?.features)?row.metadata.features:[],popular:Boolean(row.is_featured)}));
   const hidden=new Set(rows.map((row:any)=>row.slug));
   return [...live,...products.filter(product=>!hidden.has(product.id))];
  } catch { return products; }
