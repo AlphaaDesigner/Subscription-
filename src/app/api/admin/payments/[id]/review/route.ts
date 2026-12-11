@@ -15,7 +15,7 @@ export async function POST(request:Request,{params}:{params:Promise<{id:string}>
   const {error:proofError}=await db.from("payment_submissions").update({status:approved?"verified":"rejected",reviewed_by:user.id,reviewed_at:now,rejection_reason:approved?null:String(body.reason||"Payment could not be verified.").slice(0,500)}).eq("id",id).eq("status","pending_review");
   if(proofError)throw new Error("Could not update payment review.");
   const {error:orderError}=await db.from("orders").update({payment_status:approved?"verified":"rejected",status:approved?"approved":"awaiting_payment",...(approved?{approved_at:now,approved_by:user.id}:{})}).eq("id",proof.order_id);
-  if(orderError)throw new Error("Payment review saved but order status update failed. Please inspect this order.");
+  if(orderError){await db.from("payment_submissions").update({status:"pending_review",reviewed_by:null,reviewed_at:null,rejection_reason:null}).eq("id",id);throw new Error("The order could not be updated, so the payment review was returned to pending. Please retry.");}
   await db.from("audit_logs").insert({actor_id:user.id,action:approved?"payment_approved":"payment_rejected",entity_type:"payment_submission",entity_id:id,details:{order_id:proof.order_id}});
   return NextResponse.json({success:true,status:approved?"approved":"rejected"});
  }catch(error){return NextResponse.json({error:error instanceof Error?error.message:"Payment review failed."},{status:500});}
