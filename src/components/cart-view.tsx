@@ -2,15 +2,15 @@
 import Link from "next/link";
 import { useEffect,useMemo,useState } from "react";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { products } from "@/lib/catalog";
+import { products, type Product } from "@/lib/catalog";
 import { useCurrency } from "@/components/currency-provider";
 type CartItem={id:string;quantity:number;tierId?:string;tierName?:string;unitPrice?:number};
 export function CartView(){
- const [cart,setCart]=useState<CartItem[]>([]);const [ready,setReady]=useState(false);
+ const [cart,setCart]=useState<CartItem[]>([]);const [catalogue,setCatalogue]=useState<Product[]>(products);const [ready,setReady]=useState(false);
  const { formatPrice } = useCurrency();
- useEffect(()=>{const load=()=>{try{setCart(JSON.parse(localStorage.getItem("alphaa-cart")||"[]"))}catch{setCart([])}setReady(true)};load();window.addEventListener("alphaa-cart-change",load);return()=>window.removeEventListener("alphaa-cart-change",load)},[]);
+ useEffect(()=>{const load=()=>{try{setCart(JSON.parse(localStorage.getItem("alphaa-cart")||"[]"))}catch{setCart([])}setReady(true)};load();fetch("/api/catalog",{cache:"no-store"}).then(r=>r.json()).then(d=>{if(Array.isArray(d.products))setCatalogue(d.products)}).catch(()=>{});window.addEventListener("alphaa-cart-change",load);return()=>window.removeEventListener("alphaa-cart-change",load)},[]);
  function save(next:CartItem[]){setCart(next);localStorage.setItem("alphaa-cart",JSON.stringify(next));window.dispatchEvent(new Event("alphaa-cart-change"))}
- const rows=useMemo(()=>cart.map(item=>({...item,product:products.find(p=>p.id===item.id)})).filter(x=>x.product),[cart]);
+ const rows=useMemo(()=>cart.map(item=>({...item,product:catalogue.find(p=>p.id===item.id)})).filter(x=>x.product),[cart,catalogue]);
  const total=rows.reduce((sum,row)=>sum+(typeof row.unitPrice==="number"?row.unitPrice:(row.product?.price||0))*row.quantity,0);
  if(!ready)return <div className="py-24 text-center text-sm text-[#65738a]">Loading your cart…</div>;
  if(!rows.length)return <div className="mx-auto max-w-lg py-24 text-center"><div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-[#eaf4ff] text-[#0878d1]"><ShoppingBag size={28}/></div><h1 className="mt-5 text-2xl font-black text-[#031332]">Your cart is waiting</h1><p className="mt-2 text-sm text-[#65738a]">Explore the catalogue and add the digital tools you need.</p><Link href="/shop" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#031332] px-5 py-3 text-sm font-bold text-white">Explore subscriptions <ArrowRight size={16}/></Link></div>;
