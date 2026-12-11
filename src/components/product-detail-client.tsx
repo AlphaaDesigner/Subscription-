@@ -9,7 +9,7 @@ export function ProductDetailClient({product}:{product:Product}){
  const {formatPrice}=useCurrency();const [tier,setTier]=useState(tiers[0]);const [qty,setQty]=useState(1);const [auth,setAuth]=useState(false);
  const total=useMemo(()=>product.price*tier.factor*qty,[product.price,tier,qty]);
  const whatsapp="https://wa.me/2349012919410?text="+encodeURIComponent("Hello ALPHAA DESIGNER, I want to order "+product.name+" - "+tier.name+" (Qty: "+qty+").");
- function add(){try{const cart=JSON.parse(localStorage.getItem("alphaa-cart")||"[]");const old=cart.find((x:{id:string})=>x.id===product.id);if(old)old.quantity+=qty;else cart.push({id:product.id,quantity:qty,tier:tier.id});localStorage.setItem("alphaa-cart",JSON.stringify(cart));window.dispatchEvent(new Event("alphaa-cart-change"));}catch{}}
+ function add(){try{const cart=JSON.parse(localStorage.getItem("alphaa-cart")||"[]");const unitPrice=product.price*tier.factor;const old=cart.find((x:{id:string;tierId?:string})=>x.id===product.id&&x.tierId===tier.id);if(old)old.quantity=Math.min(20,old.quantity+qty);else cart.push({id:product.id,quantity:qty,tierId:tier.id,tierName:tier.name,unitPrice});localStorage.setItem("alphaa-cart",JSON.stringify(cart));window.dispatchEvent(new Event("alphaa-cart-change"));}catch{}}
  return <>
  <div className="rounded-3xl border border-[#e4edf7] bg-white p-5 shadow-[0_16px_50px_rgba(3,19,50,.06)] sm:p-6">
  <div className="flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-wider text-[#0878d1]">Choose your plan</p><h2 className="mt-1 text-xl font-black text-[#031332]">Select a package</h2></div><span className="rounded-full bg-[#eaf4ff] px-3 py-1 text-[11px] font-bold text-[#0878d1]">Flexible options</span></div>
