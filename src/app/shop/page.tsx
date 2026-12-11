@@ -5,20 +5,20 @@ import { categories, products } from "@/lib/catalog";
 import { ProductCard } from "@/components/product-card";
 type SortMode="featured"|"name"|"price-low"|"price-high";
 export default function ShopPage(){
- const [query,setQuery]=useState("");
+ const [catalogue,setCatalogue]=useState(products);\n const [query,setQuery]=useState("");
  const [category,setCategory]=useState("All");
  const [sort,setSort]=useState<SortMode>("featured");
- useEffect(()=>{const requested=new URLSearchParams(window.location.search).get("category");if(requested&&categories.some(item=>item.name===requested))setCategory(requested);},[]);
+ useEffect(()=>{fetch("/api/catalog",{cache:"no-store"}).then(r=>r.json()).then(d=>{if(Array.isArray(d.products))setCatalogue(d.products)}).catch(()=>{});const requested=new URLSearchParams(window.location.search).get("category");if(requested&&categories.some(item=>item.name===requested))setCategory(requested);},[]);
  const filtered=useMemo(()=>{
   const term=query.trim().toLowerCase();
-  const result=products.filter(p=>(category==="All"||p.category===category)&&(!term||`${p.name} ${p.category} ${p.description} ${p.features.join(" ")}`.toLowerCase().includes(term)));
+  const result=catalogue.filter(p=>(category==="All"||p.category===category)&&(!term||`${p.name} ${p.category} ${p.description} ${p.features.join(" ")}`.toLowerCase().includes(term)));
   return result.sort((a,b)=>{
    if(sort==="name")return a.name.localeCompare(b.name);
    if(sort==="price-low")return a.price-b.price;
    if(sort==="price-high")return b.price-a.price;
    return Number(Boolean(b.popular))-Number(Boolean(a.popular))||a.name.localeCompare(b.name);
   });
- },[query,category,sort]);
+ },[catalogue,query,category,sort]);
  return <div className="container py-10">
   <div className="rounded-[26px] bg-[#eaf4ff] p-7 sm:p-10"><p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#0878d1]">The catalogue</p><h1 className="mt-2 text-3xl font-black text-[#031332] sm:text-4xl">Explore digital subscriptions</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-[#526078]">Discover AI assistants, creative tools, streaming options and productivity subscriptions to power your next idea.</p><div className="mt-5 flex flex-wrap gap-2 text-[11px] font-semibold text-[#075ca8]"><span className="rounded-full border border-[#c5e2fa] bg-white/70 px-3 py-1.5">AI & creative tools</span><span className="rounded-full border border-[#c5e2fa] bg-white/70 px-3 py-1.5">Work & productivity</span><span className="rounded-full border border-[#c5e2fa] bg-white/70 px-3 py-1.5">Entertainment</span></div></div>
   <div className="mt-8 flex flex-col gap-3 sm:flex-row"><label className="flex flex-1 items-center gap-3 rounded-xl border border-[#e7edf5] px-4 py-3"><Search size={18} className="shrink-0 text-[#8a96a8]"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search subscriptions, tools or features..." aria-label="Search catalogue" className="w-full bg-transparent text-sm outline-none"/></label><label className="flex items-center gap-2 rounded-xl border border-[#e7edf5] px-3 py-2.5 text-xs font-semibold text-[#526078]"><ArrowUpDown size={15}/><span>Sort</span><select value={sort} onChange={e=>setSort(e.target.value as SortMode)} aria-label="Sort products" className="max-w-[155px] bg-transparent text-sm font-bold text-[#031332] outline-none"><option value="featured">Featured</option><option value="name">Name A–Z</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label></div>
