@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { useEffect,useMemo,useState } from "react";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { products,formatPrice } from "@/lib/catalog";
+import { products } from "@/lib/catalog";\nimport { useCurrency } from "@/components/currency-provider";
 type CartItem={id:string;quantity:number};
 export function CartView(){
- const [cart,setCart]=useState<CartItem[]>([]);const [ready,setReady]=useState(false);
+ const [cart,setCart]=useState<CartItem[]>([]);const [ready,setReady]=useState(false);\n const { formatPrice } = useCurrency();
  useEffect(()=>{const load=()=>{try{setCart(JSON.parse(localStorage.getItem("alphaa-cart")||"[]"))}catch{setCart([])}setReady(true)};load();window.addEventListener("alphaa-cart-change",load);return()=>window.removeEventListener("alphaa-cart-change",load)},[]);
  function save(next:CartItem[]){setCart(next);localStorage.setItem("alphaa-cart",JSON.stringify(next));window.dispatchEvent(new Event("alphaa-cart-change"))}
  const rows=useMemo(()=>cart.map(item=>({...item,product:products.find(p=>p.id===item.id)})).filter(x=>x.product),[cart]);
