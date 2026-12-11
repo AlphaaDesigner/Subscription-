@@ -1,5 +1,5 @@
-import { AdminProductsPanel } from "@/components/admin-products-panel";
 "use client";
+import { AdminProductsPanel } from "@/components/admin-products-panel";
 import { useCallback,useEffect,useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { Loader2,LogIn,LogOut,RefreshCw,ShieldCheck,ExternalLink,CheckCircle2,XCircle } from "lucide-react";
