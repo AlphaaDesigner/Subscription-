@@ -1,6 +1,6 @@
 export type Product = {
   id: string; name: string; category: string; description: string;
-  price: number; badge?: string; icon: string;
+  price: number; badge?: string; icon: string; image?: string;
   accent: string; features: string[]; popular?: boolean;
 };
 export const products: Product[] = [
