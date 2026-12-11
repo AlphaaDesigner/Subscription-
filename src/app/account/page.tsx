@@ -1,3 +1,2 @@
-import Link from "next/link";
-import { LockKeyhole,UserRound } from "lucide-react";
-export default function AccountPage(){return <div className="container max-w-xl py-14"><div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#eaf4ff] text-[#0878d1]"><UserRound size={25}/></div><h1 className="mt-5 text-center text-3xl font-black text-[#031332]">Your account</h1><p className="mt-2 text-center text-sm text-[#65738a]">Sign-in and account management will be enabled when the Supabase project credentials are connected.</p><div className="mt-8 rounded-2xl border border-[#e7edf5] p-6"><div className="flex items-center gap-3"><LockKeyhole className="text-[#0878d1]"/><div><h2 className="font-bold text-[#031332]">Customer accounts</h2><p className="mt-1 text-xs leading-5 text-[#65738a]">Secure authentication and order history are part of the next integration stage.</p></div></div><Link href="/track" className="mt-6 block rounded-xl bg-[#031332] px-4 py-3 text-center text-sm font-bold text-white">Track an order instead</Link></div></div>}
+import { redirect } from "next/navigation";
+export default function AccountPage(){redirect("/track");}
