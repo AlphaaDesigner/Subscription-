@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createHash, randomBytes } from "node:crypto";
 import { products } from "@/lib/catalog";
 import { createAdminClient } from "@/lib/supabase/server";
+import { getSupabaseUser } from "@/lib/supabase/auth";
 
 class RequestError extends Error { status:number; constructor(message:string,status:number){super(message);this.status=status;} }
 const tiers: Record<string, {name:string;factor:number}> = {
@@ -22,6 +23,7 @@ export async function POST(request:Request){
   if(!Array.isArray(items)||items.length<1||items.length>30) return NextResponse.json({error:"Your cart is empty or contains too many items."},{status:400});
   if(!["NGN","USD","GBP","EUR","ZAR","GHS","BWP","QAR","AED","KES","ZMW","CAD","AUD"].includes(currency)) return NextResponse.json({error:"Unsupported currency."},{status:400});
   const db=createAdminClient();
+  const user=await getSupabaseUser();
   const normalized=await Promise.all(items.map(async(item:any)=>{
    const slug=String(item.id);
    const {data:managed}=await db.from("products").select("id,slug,name,price,is_active").eq("slug",slug).maybeSingle();
@@ -37,7 +39,7 @@ export async function POST(request:Request){
   const reference="ALP-"+randomBytes(4).toString("hex").toUpperCase();
   const trackingToken=randomBytes(32).toString("hex");
   const {data:order,error}=await db.from("orders").insert({
-   order_reference:reference,customer_name:name,customer_email:email,customer_phone:phone||null,
+   order_reference:reference,user_id:user?.id||null,customer_name:name,customer_email:email,customer_phone:phone||null,
    currency:"USD",subtotal,total:subtotal,status:"awaiting_payment",payment_status:"not_paid",
    tracking_token_hash:hash(trackingToken)
   }).select("id,order_reference,status,total,currency,created_at").single();
