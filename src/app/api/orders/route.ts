@@ -20,7 +20,7 @@ export async function POST(request:Request){
   const items=body.items;
   if(name.length<2||name.length>120||!/^\S+@\S+\.\S+$/.test(email)||email.length>254) return NextResponse.json({error:"Enter a valid name and email address."},{status:400});
   if(!Array.isArray(items)||items.length<1||items.length>30) return NextResponse.json({error:"Your cart is empty or contains too many items."},{status:400});
-  if(!["NGN","USD","GBP","EUR","ZAR","GHS"].includes(currency)) return NextResponse.json({error:"Unsupported currency."},{status:400});
+  if(!["NGN","USD","GBP","EUR","ZAR","GHS","BWP","QAR","AED","KES","ZMW","CAD","AUD"].includes(currency)) return NextResponse.json({error:"Unsupported currency."},{status:400});
   const db=createAdminClient();
   const normalized=await Promise.all(items.map(async(item:any)=>{
    const slug=String(item.id);
