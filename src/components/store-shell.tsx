@@ -5,7 +5,11 @@ import { ShoppingBag, Menu, X, UserRound, Sparkles, MessageCircle, Coins } from 
 import { CurrencyProvider, currencyOptions, useCurrency } from "@/components/currency-provider";
 const nav=[["Home","/"],["Explore tools","/shop"],["How it works","#how-it-works"],["Track order","/track"]];
 export function StoreShell({children}:{children:React.ReactNode}){
+ return <CurrencyProvider><StoreShellContent>{children}</StoreShellContent></CurrencyProvider>;
+}
+function StoreShellContent({children}:{children:React.ReactNode}){
  const [open,setOpen]=useState(false);
+ const {currency,setCurrency}=useCurrency();
  return <><div className="bg-[#031332] text-white text-xs sm:text-sm"><div className="container flex min-h-9 items-center justify-center gap-2 text-center"><Sparkles size={13} className="text-[#55b5ff]"/> Premium digital tools. Simple ordering. Helpful human support.</div></div>
  <header className="sticky top-0 z-40 border-b border-[#e7edf5] bg-white/95 backdrop-blur"><div className="container flex h-[76px] items-center justify-between gap-5">
  <Link href="/" className="flex items-center gap-3" aria-label="Alphaa Designer home"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#031332] text-lg font-black text-white">A<span className="text-[#1b97ff]">.</span></span><span className="leading-tight"><strong className="block text-[15px] tracking-[.13em] text-[#031332]">ALPHAA</strong><span className="text-[10px] font-semibold tracking-[.19em] text-[#65738a]">DESIGNER</span></span></Link>
