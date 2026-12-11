@@ -3,7 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { products } from "@/lib/catalog";
 import { createAdminClient } from "@/lib/supabase/server";
 
-const tiers: Record<string, {name:string;factor:number}> = {
+class RequestError extends Error { status:number; constructor(message:string,status:number){super(message);this.status=status;} }\nconst tiers: Record<string, {name:string;factor:number}> = {
  basic:{name:"Basic Package",factor:1},
  standard:{name:"Standard Package",factor:1.5},
  premium:{name:"Premium Package",factor:2}
@@ -24,7 +24,7 @@ export async function POST(request:Request){
    const product=products.find(p=>p.id===String(item.id));
    const tier=tiers[String(item.tierId||"basic")];
    const quantity=Number(item.quantity);
-   if(!product||!tier||!Number.isInteger(quantity)||quantity<1||quantity>20) throw new Error("One or more cart items are invalid. Please refresh your cart.");
+   if(!product||!tier||!Number.isInteger(quantity)||quantity<1||quantity>20) throw new RequestError("One or more cart items are invalid. Please refresh your cart.",400);
    const unitPrice=Number((product.price*tier.factor).toFixed(2));
    return {product_id:null,product_name:product.name,variation_name:tier.name,quantity,unit_price:unitPrice,line_total:Number((unitPrice*quantity).toFixed(2)),fulfilment_mode:"manual" as const};
   });
@@ -44,7 +44,7 @@ export async function POST(request:Request){
   return NextResponse.json({order,trackingToken,notice:"Prices are currently catalogue estimates in USD. Confirm the final amount with support before paying."},{status:201});
  }catch(error){
   const message=error instanceof Error?error.message:"Order creation failed.";
-  const status=message.includes("not configured")?503:400;
+  const status=error instanceof RequestError?error.status:message.includes("not configured")?503:500;
   return NextResponse.json({error:message},{status});
  }
 }
