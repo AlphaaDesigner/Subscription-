@@ -8,6 +8,7 @@ type CreatedOrder={order:{order_reference:string;total:number;currency:string};t
 export function CheckoutClient(){
  const formatUsd=(amount:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(amount);
  const [cart,setCart]=useState<CartItem[]>([]);
+ const [catalogue,setCatalogue]=useState(products);
  const [loaded,setLoaded]=useState(false);
  const [name,setName]=useState("");
  const [email,setEmail]=useState("");
@@ -20,8 +21,8 @@ export function CheckoutClient(){
  const [proofBusy,setProofBusy]=useState(false);
  const [proofMessage,setProofMessage]=useState("");
  const [tokenCopied,setTokenCopied]=useState(false);
- useEffect(()=>{try{setCart(JSON.parse(localStorage.getItem("alphaa-cart")||"[]"))}catch{setCart([])}setLoaded(true)},[]);
- const rows=useMemo(()=>cart.map(item=>({...item,product:products.find(p=>p.id===item.id)})).filter(row=>row.product),[cart]);
+ useEffect(()=>{try{setCart(JSON.parse(localStorage.getItem("alphaa-cart")||"[]"))}catch{setCart([])}fetch("/api/catalog",{cache:"no-store"}).then(r=>r.json()).then(d=>{if(Array.isArray(d.products))setCatalogue(d.products)}).catch(()=>{}).finally(()=>setLoaded(true));},[]);
+ const rows=useMemo(()=>cart.map(item=>({...item,product:catalogue.find(p=>p.id===item.id)})).filter(row=>row.product),[cart]);
  const total=rows.reduce((sum,row)=>sum+(row.product?.price||0)*(row.tierId==="premium"?2:row.tierId==="standard"?1.5:1)*row.quantity,0);
  async function createOrder(e:React.FormEvent){
   e.preventDefault();setError("");setBusy(true);
