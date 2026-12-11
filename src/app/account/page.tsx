@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import {
   ArrowRight, ClipboardList, Heart, Loader2, LogOut, PackageCheck,
-  ShieldCheck, ShoppingBag, UserRound
+  ShieldCheck, ShoppingBag, UserRound, Headset
 } from "lucide-react";
 
 type AccountOrder = {
@@ -91,15 +91,27 @@ export default function AccountPage() {
   ];
 
   return <div className="container max-w-4xl py-12">
-    <div className="overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#061735,#0a3973,#168be8)] p-7 text-white sm:p-10">
-      <div className="flex items-center gap-3">
-        <div className="grid h-14 w-14 place-items-center rounded-2xl border border-white/20 bg-white/10"><UserRound size={25}/></div>
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[.18em] text-blue-100">Your Alphaa account</p>
-          <h1 className="mt-1 text-2xl font-black">{user.fullName || "Welcome back"}</h1>
+    <div className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#061735,#0a3973,#168be8)] p-7 text-white shadow-xl shadow-blue-950/10 sm:p-10">
+      <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border-[34px] border-white/10"/>
+      <div className="relative flex flex-wrap items-center justify-between gap-5">
+        <div className="flex items-center gap-4">
+          <div className="grid h-16 w-16 place-items-center rounded-[22px] border border-white/25 bg-white/15 text-2xl font-black shadow-lg backdrop-blur">{(user.fullName||user.email||"A").charAt(0).toUpperCase()}</div>
+          <div>
+            <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#a8ddff]">Your personal space</p>
+            <h1 className="mt-1 text-2xl font-black sm:text-3xl">Welcome back, {user.fullName?.split(" ")[0] || "there"}!</h1>
+            <p className="mt-1 text-xs text-blue-100/80">{user.email}</p>
+          </div>
+        </div>
+        <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-blue-100">Your orders</p>
+          <p className="mt-1 text-2xl font-black">{orders.length}</p>
         </div>
       </div>
-      <p className="mt-4 text-sm text-blue-100/80">{user.email}</p>
+      <div className="relative mt-7 grid grid-cols-2 gap-3 border-t border-white/15 pt-5 sm:grid-cols-3">
+        <div className="flex items-center gap-2 text-xs font-semibold text-blue-50"><ShieldCheck size={16}/> Secure account</div>
+        <div className="flex items-center gap-2 text-xs font-semibold text-blue-50"><PackageCheck size={16}/> Order updates</div>
+        <div className="col-span-2 flex items-center gap-2 text-xs font-semibold text-blue-50 sm:col-span-1"><Headset size={16}/> Customer support</div>
+      </div>
     </div>
 
     <div className="mt-7 grid gap-4 sm:grid-cols-2">
@@ -132,7 +144,7 @@ export default function AccountPage() {
               <p className="text-xs font-extrabold text-[#0878d1]">{order.order_reference}</p>
               <p className="mt-1 text-[10px] text-[#8a96a8]">{new Date(order.created_at).toLocaleDateString()}</p>
             </div>
-            <span className="rounded-full bg-[#eaf4ff] px-3 py-1 text-[10px] font-bold capitalize text-[#075ca8]">{order.status.replaceAll("_", " ")}</span>
+            <span className={`rounded-full px-3 py-1 text-[10px] font-bold capitalize ${order.status==="completed"||order.status==="delivered"?"bg-emerald-50 text-emerald-700":order.status==="cancelled"||order.status==="rejected"?"bg-rose-50 text-rose-700":"bg-[#eaf4ff] text-[#075ca8]"}`}>{order.status.replaceAll("_", " ")}</span>
           </div>
           <div className="mt-3 grid gap-1">
             {order.items.map((item, index) => <p key={index} className="text-xs text-[#526078]">{item.product_name} · {item.variation_name || "Standard"} × {item.quantity}</p>)}
