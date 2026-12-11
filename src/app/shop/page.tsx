@@ -5,7 +5,8 @@ import { categories, products } from "@/lib/catalog";
 import { ProductCard } from "@/components/product-card";
 type SortMode="featured"|"name"|"price-low"|"price-high";
 export default function ShopPage(){
- const [catalogue,setCatalogue]=useState(products);\n const [query,setQuery]=useState("");
+ const [catalogue,setCatalogue]=useState(products);
+ const [query,setQuery]=useState("");
  const [category,setCategory]=useState("All");
  const [sort,setSort]=useState<SortMode>("featured");
  useEffect(()=>{fetch("/api/catalog",{cache:"no-store"}).then(r=>r.json()).then(d=>{if(Array.isArray(d.products))setCatalogue(d.products)}).catch(()=>{});const requested=new URLSearchParams(window.location.search).get("category");if(requested&&categories.some(item=>item.name===requested))setCategory(requested);},[]);
