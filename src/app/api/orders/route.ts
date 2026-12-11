@@ -21,18 +21,21 @@ export async function POST(request:Request){
   if(name.length<2||name.length>120||!/^\S+@\S+\.\S+$/.test(email)||email.length>254) return NextResponse.json({error:"Enter a valid name and email address."},{status:400});
   if(!Array.isArray(items)||items.length<1||items.length>30) return NextResponse.json({error:"Your cart is empty or contains too many items."},{status:400});
   if(!["NGN","USD","GBP","EUR","ZAR","GHS"].includes(currency)) return NextResponse.json({error:"Unsupported currency."},{status:400});
-  const normalized=items.map((item:any)=>{
-   const product=products.find(p=>p.id===String(item.id));
+  const db=createAdminClient();
+  const normalized=await Promise.all(items.map(async(item:any)=>{
+   const slug=String(item.id);
+   const {data:managed}=await db.from("products").select("id,slug,name,price,is_active").eq("slug",slug).eq("is_active",true).maybeSingle();
+   const fallback=products.find(p=>p.id===slug);
+   const product=managed?{id:managed.id,name:managed.name,price:Number(managed.price)}:fallback?{id:null,name:fallback.name,price:fallback.price}:null;
    const tier=tiers[String(item.tierId||"basic")];
    const quantity=Number(item.quantity);
-   if(!product||!tier||!Number.isInteger(quantity)||quantity<1||quantity>20) throw new RequestError("One or more cart items are invalid. Please refresh your cart.",400);
+   if(!product||!tier||!Number.isInteger(quantity)||quantity<1||quantity>20) throw new RequestError("One or more cart items are invalid or no longer available. Please refresh your cart.",400);
    const unitPrice=Number((product.price*tier.factor).toFixed(2));
-   return {product_id:null,product_name:product.name,variation_name:tier.name,quantity,unit_price:unitPrice,line_total:Number((unitPrice*quantity).toFixed(2)),fulfilment_mode:"manual" as const};
-  });
+   return {product_id:product.id,product_name:product.name,variation_name:tier.name,quantity,unit_price:unitPrice,line_total:Number((unitPrice*quantity).toFixed(2)),fulfilment_mode:"manual" as const};
+  }));
   const subtotal=Number(normalized.reduce((sum,item)=>sum+item.line_total,0).toFixed(2));
   const reference="ALP-"+randomBytes(4).toString("hex").toUpperCase();
   const trackingToken=randomBytes(32).toString("hex");
-  const db=createAdminClient();
   const {data:order,error}=await db.from("orders").insert({
    order_reference:reference,customer_name:name,customer_email:email,customer_phone:phone||null,
    currency:"USD",subtotal,total:subtotal,status:"awaiting_payment",payment_status:"not_paid",
