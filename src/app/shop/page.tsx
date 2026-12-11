@@ -9,7 +9,7 @@ export default function ShopPage(){
  const [query,setQuery]=useState("");
  const [category,setCategory]=useState("All");
  const [sort,setSort]=useState<SortMode>("featured");
- useEffect(()=>{fetch("/api/catalog",{cache:"no-store"}).then(r=>r.json()).then(d=>{if(Array.isArray(d.products))setCatalogue(d.products)}).catch(()=>{});const requested=new URLSearchParams(window.location.search).get("category");if(requested&&categories.some(item=>item.name===requested))setCategory(requested);},[]);
+ useEffect(()=>{fetch("/api/catalog",{cache:"no-store"}).then(r=>r.json()).then(d=>{if(Array.isArray(d.products))setCatalogue(d.products)}).catch(()=>{});const requested=new URLSearchParams(window.location.search).get("category");if(requested)setCategory(requested);},[]);
  const categoryOptions=useMemo(()=>["All",...new Set([...categories.map(item=>item.name),...catalogue.map(item=>item.category)])],[catalogue]);
  const filtered=useMemo(()=>{
   const term=query.trim().toLowerCase();
