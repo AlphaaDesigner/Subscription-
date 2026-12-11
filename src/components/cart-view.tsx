@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useEffect,useMemo,useState } from "react";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { products } from "@/lib/catalog";\nimport { useCurrency } from "@/components/currency-provider";
+import { products } from "@/lib/catalog";
+import { useCurrency } from "@/components/currency-provider";
 type CartItem={id:string;quantity:number};
 export function CartView(){
  const [cart,setCart]=useState<CartItem[]>([]);const [ready,setReady]=useState(false);
