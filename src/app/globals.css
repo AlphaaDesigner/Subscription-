@@ -1,15 +1,17 @@
 @import "tailwindcss";
-:root{--navy:#031332;--blue:#1b97ff;--pale:#eaf4ff;--ink:#0a1830;--muted:#65738a;--line:#e7edf5;--surface:#f6f9fd}
+:root{--navy:#061735;--blue:#0878d1;--electric:#168be8;--cyan:#62d5ff;--pale:#eaf4ff;--ink:#0a1830;--muted:#65738a;--line:#e2ebf6;--surface:#f4f8fe}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
 body{margin:0;background:#fff;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
-button,a,input{font:inherit}
+button,a,input,textarea,select{font:inherit}
 button,a{-webkit-tap-highlight-color:transparent}
 ::selection{background:#cbe7ff;color:var(--navy)}
-.container{width:min(1180px,calc(100% - 40px));margin-inline:auto}
+.container{width:min(1200px,calc(100% - 40px));margin-inline:auto}
 .soft-shadow{box-shadow:0 12px 36px rgba(3,19,50,.07)}
-.card-hover{transition:transform .22s ease,box-shadow .22s ease}
-.card-hover:hover{transform:translateY(-4px);box-shadow:0 18px 42px rgba(3,19,50,.11)}
-.blue-gradient{background:linear-gradient(120deg,#031332 0%,#073b78 58%,#1b97ff 100%)}
-@media(max-width:640px){.container{width:min(100% - 28px,1180px)}}
+.card-hover{transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease}
+.card-hover:hover{transform:translateY(-5px);box-shadow:0 22px 48px rgba(3,19,50,.13);border-color:#b9ddff}
+.blue-gradient{background:linear-gradient(120deg,#061735 0%,#0a3972 48%,#0878d1 78%,#29b8ed 120%)}
+.whatsapp-float:after{content:"";position:absolute;inset:-6px;border:2px solid rgba(32,199,104,.35);border-radius:999px;animation:wa-pulse 2.4s ease-out infinite}
+@keyframes wa-pulse{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.45);opacity:0}}
+@media(max-width:640px){.container{width:min(100% - 28px,1200px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
