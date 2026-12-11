@@ -3,10 +3,12 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 export type StoreCurrency = "NGN" | "USD" | "GBP" | "EUR" | "ZAR" | "GHS" | "AED" | "QAR" | "BWP" | "CAD" | "AUD" | "KES" | "ZMW";
 const fallbackRates: Record<StoreCurrency, number> = {
-  NGN: 1550, USD: 1, GBP: 0.78, EUR: 0.92, ZAR: 18.5, GHS: 15.5,\n  AED: 3.67, QAR: 3.64, BWP: 13.7, CAD: 1.4, AUD: 1.52, KES: 129, ZMW: 27
+  NGN: 1550, USD: 1, GBP: 0.78, EUR: 0.92, ZAR: 18.5, GHS: 15.5,
+  AED: 3.67, QAR: 3.64, BWP: 13.7, CAD: 1.4, AUD: 1.52, KES: 129, ZMW: 27
 };
 const symbols: Record<StoreCurrency, string> = {
-  NGN: "₦", USD: "$", GBP: "£", EUR: "€", ZAR: "R", GHS: "GH₵",\n  AED: "د.إ", QAR: "ر.ق", BWP: "P", CAD: "CA$", AUD: "A$", KES: "KSh", ZMW: "ZK"
+  NGN: "₦", USD: "$", GBP: "£", EUR: "€", ZAR: "R", GHS: "GH₵",
+  AED: "د.إ", QAR: "ر.ق", BWP: "P", CAD: "CA$", AUD: "A$", KES: "KSh", ZMW: "ZK"
 };
 type CurrencyContextValue = {
   currency: StoreCurrency;
@@ -70,6 +72,13 @@ export const currencyOptions: { value: StoreCurrency; label: string }[] = [
   { value: "GBP", label: "GBP · Pound" },
   { value: "EUR", label: "EUR · Euro" },
   { value: "ZAR", label: "ZAR · Rand" },
-  { value: "GHS", label: "GHS · Cedi" },\n  { value: "BWP", label: "BWP · Pula" },\n  { value: "QAR", label: "QAR · Riyal" },\n  { value: "AED", label: "AED · Dirham" },\n  { value: "KES", label: "KES · Shilling" },\n  { value: "ZMW", label: "ZMW · Kwacha" },\n  { value: "CAD", label: "CAD · Canadian Dollar" },\n  { value: "AUD", label: "AUD · Australian Dollar" }
+  { value: "GHS", label: "GHS · Cedi" },
+  { value: "BWP", label: "BWP · Pula" },
+  { value: "QAR", label: "QAR · Riyal" },
+  { value: "AED", label: "AED · Dirham" },
+  { value: "KES", label: "KES · Shilling" },
+  { value: "ZMW", label: "ZMW · Kwacha" },
+  { value: "CAD", label: "CAD · Canadian Dollar" },
+  { value: "AUD", label: "AUD · Australian Dollar" }
 ];
 export const currencySymbol = (code: StoreCurrency) => symbols[code];
